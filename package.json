@@ -1,0 +1,35 @@
+{
+  "name": "spillway-starter-nuxt",
+  "private": true,
+  "version": "0.1.0",
+  "description": "A Nuxt front end on Spillway CMS, made with create-spillway",
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "brand": "node scripts/brand.mjs",
+    "prebuild": "node scripts/brand.mjs",
+    "build": "nuxt build",
+    "start": "node --env-file-if-exists=.env .output/server/index.mjs",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck"
+  },
+  "dependencies": {
+    "@spillway-cms/brand": "^0.1.46",
+    "@spillway-cms/client": "^0.1.46",
+    "nuxt": "^4.6.4",
+    "vue": "^3.5.45",
+    "vue-router": "^5.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0",
+    "vue-tsc": "^3.3.14"
+  },
+  "engines": {
+    "node": "^22.22.3 || ^24.15.0 || >=26.0.0"
+  },
+  "spillway": {
+    "starter": "nuxt"
+  }
+}
