@@ -9,7 +9,7 @@
 // the sitemap, robots.txt and a 404 page into .output/public, under SPILLWAY_BASE_PATH, then copies the media the pages use
 // into it. No server runs afterwards, so the server routes (the webhook, previews, suggestions, sign-in) are not part of it.
 import type { Nitro } from 'nitropack';
-import { siteLocales, localizedPath, createClient } from '@spillway-cms/client';
+import { createClient, isStaticRoute, localizedPath, siteLocales } from '@spillway-cms/client';
 import { localizeStaticMedia, staticMediaOptionsFromEnv } from '@spillway-cms/client/static-media';
 import { BASE_PATH, LOCK_HEADERS, SPILLWAY_URL, STATIC } from './shared/output';
 
@@ -89,5 +89,6 @@ async function staticRoutes(): Promise<string[]> {
   }
   const redirects = await client.redirects().catch(() => []);
   const all = new Set([...paths, ...redirects.map((r) => r.from), ...searches]);
-  return [...[...all].filter((p) => p.startsWith('/') && !p.includes('?')), '/sitemap.xml', '/robots.txt', NOT_FOUND_ROUTE];
+  // Only plain page paths: never `..`, a backslash or a control character, nor the framework's or Spillway's own folders.
+  return [...[...all].filter((p) => isStaticRoute(p)), '/sitemap.xml', '/robots.txt', NOT_FOUND_ROUTE];
 }
