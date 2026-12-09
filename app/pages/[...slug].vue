@@ -40,6 +40,8 @@ useHead({
   style: [shell.brandCss ?? builtBrandCss, ...head.css].filter(Boolean).map((innerHTML) => ({ innerHTML })),
   script: [
     ...head.jsonLd.map((innerHTML) => ({ type: 'application/ld+json' as const, innerHTML })),
+    // The main menu's sub-menus close on Escape and a click outside, one open at a time (public/spillway-menus.js).
+    { src: `${shell.static?.basePath ?? ''}/spillway-menus.js`, defer: true },
     // Search suggestions; with static output they are read in the browser from Spillway's public suggest endpoint.
     ...(shell.suggestions ? [shell.static ? { src: `${shell.static.basePath}/spillway-suggest.js`, defer: true, 'data-sw-endpoint': `${shell.static.spillwayUrl}/api/search/suggest`, 'data-sw-base': shell.static.basePath } : { src: '/spillway-suggest.js', defer: true }] : []),
     // The scripts the page's blocks need (the motion and media players), after the body.

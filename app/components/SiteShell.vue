@@ -6,18 +6,11 @@
  * arranges them: data-layout on the header and the footer, the top bar of utility links, the header's button and the
  * footer's call-to-action band (docs: theming.md, Layouts).
  */
-import { frameMenuDisclosures } from '@spillway-cms/client';
 import type { Shell } from '#shared/spillway';
 
 defineProps<{ shell: Shell }>();
 const route = useRoute();
-// The main menu's sub-menus close on Escape and a click outside, one open at a time (they work without this too).
-const mainNav = ref<HTMLElement | null>(null);
-let stop = () => {};
-onMounted(() => {
-  if (mainNav.value) stop = frameMenuDisclosures(mainNav.value);
-});
-onBeforeUnmount(() => stop());
+
 </script>
 
 <template>
@@ -35,7 +28,7 @@ onBeforeUnmount(() => stop());
   </nav>
   <header class="site-header" :data-layout="shell.layout.header">
     <a class="site-name" :href="shell.home">{{ shell.siteName }}</a>
-    <nav ref="mainNav" class="site-nav" aria-label="Main"><SpillwayMenu :items="shell.main" disclosure /></nav>
+    <nav class="site-nav" aria-label="Main"><SpillwayMenu :items="shell.main" disclosure /></nav>
     <nav v-if="shell.languages.length" class="language-switcher" aria-label="Language">
       <ul>
         <li v-for="l in shell.languages" :key="l.locale">
