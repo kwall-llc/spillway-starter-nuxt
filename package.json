@@ -15,8 +15,8 @@
     "typecheck": "nuxt typecheck"
   },
   "dependencies": {
-    "@spillway-cms/brand": "^0.1.48",
-    "@spillway-cms/client": "^0.1.48",
+    "@spillway-cms/brand": "^0.1.54",
+    "@spillway-cms/client": "^0.1.54",
     "nuxt": "^4.6.4",
     "vue": "^3.5.45",
     "vue-router": "^5.5.1"
