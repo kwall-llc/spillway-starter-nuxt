@@ -24,12 +24,13 @@ A Nuxt front end on a [Spillway CMS](https://spillwaycms.com) site, made with `c
 | `server/utils/spillway.ts` | The server-side client and `resolveView`: what a request shows (a Spillway page, the search page or a 404) with its head and the shell around it. Canonical links on `SITE_URL`; redirects; the signed preview cookie |
 | `server/utils/cache.ts` | The in-memory cache, tagged with Spillway's cache tags and the path; `SPILLWAY_CACHE_SECONDS` bounds it |
 | `app/pages/[...slug].vue` | Every path: the head (title, description, canonical, hreflang, Open Graph, JSON-LD, Spillway's CSS) and the page, the search page or the 404 |
-| `app/components/` | `SiteShell.vue` (the site name, the `main` and `footer` menus, the language switcher, the preview bar), `SpillwayMenu.vue`, `SearchPage.vue` |
+| `app/components/` | `SiteShell.vue` (the site name, the `main` and `footer` menus, the language switcher, the preview bar, and the header and footer layout from Brand → Header and footer), `SpillwayMenu.vue`, `SearchPage.vue` |
 | `shared/spillway.ts` | The types the server answers and the pages lay out |
 | `server/middleware/redirects.ts` | Spillway's redirects (301 and 302), before any page |
 | `server/api/revalidate.post.ts` | The webhook target: verifies `X-Spillway-Signature` and purges the paths and tags the event touched (`affectedByWebhook`) |
 | `server/api/preview/index.get.ts`, `exit.ts` | Starts a preview from a release share link or `?preview=1&secret=`, and ends it |
 | `server/api/search/suggest.get.ts`, `public/spillway-suggest.js` | Search suggestions while visitors type |
+| `public/spillway-menus.js` | The main menu's sub-menus close on Escape and a click outside, one open at a time (they open without it) |
 | `public/spillway-search.js` | Static output only: the search results read in the browser |
 | `server/routes/sitemap.xml.ts`, `robots.txt.ts` | `/sitemap.xml` from the published paths, `/robots.txt` |
 | `scripts/brand.mjs` | Writes the brand stylesheet (`app/assets/spillway-brand.css`) with `@spillway-cms/brand`; runs before every build |
