@@ -1,6 +1,8 @@
 /**
+ * Runs after members.ts (middleware runs in the order of the file names), which says who is signed in.
  * Spillway's redirects (Marketing → Redirects) answered before any page, as on a Spillway-rendered site: 301 or 302 to
- * the target, with the query string kept. The list is cached and purged by the redirects.updated webhook.
+ * the target, with the query string kept. The list is cached and purged by the redirects.updated webhook. A signed-in member's
+ * own redirects are looked up once there is no page (server/utils/spillway.ts, resolveView).
  */
 import { redirectFor } from '../utils/spillway';
 import { STATIC } from '../../shared/output';

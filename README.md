@@ -4,10 +4,10 @@ A Nuxt front end on a [Spillway CMS](https://spillwaycms.com) site, made with `c
 
 ## Set up
 
-1. Install and start it:
+1. Install and start it. `npm ci` installs the exact versions `package-lock.json` pins, the ones this starter was tested with; `npm install` when you add or update a package. The lockfile is npm's: pnpm, yarn or bun would resolve fresh versions without the pinning.
 
    ```bash
-   npm install
+   npm ci
    npm run dev        # http://localhost:3002
    ```
 
@@ -24,14 +24,15 @@ A Nuxt front end on a [Spillway CMS](https://spillwaycms.com) site, made with `c
 | `server/utils/spillway.ts` | The server-side client and `resolveView`: what a request shows (a Spillway page, the search page or a 404) with its head and the shell around it. Canonical links on `SITE_URL`; redirects; the signed preview cookie |
 | `server/utils/cache.ts` | The in-memory cache, tagged with Spillway's cache tags and the path; `SPILLWAY_CACHE_SECONDS` bounds it |
 | `app/pages/[...slug].vue` | Every path: the head (title, description, canonical, hreflang, Open Graph, JSON-LD, Spillway's CSS) and the page, the search page or the 404 |
-| `app/components/` | `SiteShell.vue` (the site name, the `main` and `footer` menus, the language switcher, the preview bar), `SpillwayMenu.vue`, `SearchPage.vue` |
+| `app/components/` | `SiteShell.vue` (the site name, the `main` and `footer` menus, the language switcher, the preview bar, and the header and footer layout from Brand → Header and footer), `SpillwayMenu.vue`, `SearchPage.vue` |
 | `shared/spillway.ts` | The types the server answers and the pages lay out |
 | `server/middleware/redirects.ts` | Spillway's redirects (301 and 302), before any page |
 | `server/api/revalidate.post.ts` | The webhook target: verifies `X-Spillway-Signature` and purges the paths and tags the event touched (`affectedByWebhook`) |
 | `server/api/preview/index.get.ts`, `exit.ts` | Starts a preview from a release share link or `?preview=1&secret=`, and ends it |
 | `server/api/search/suggest.get.ts`, `public/spillway-suggest.js` | Search suggestions while visitors type |
+| `public/spillway-menus.js` | The main menu's sub-menus close on Escape and a click outside, one open at a time (they open without it) |
 | `public/spillway-search.js` | Static output only: the search results read in the browser |
-| `server/routes/sitemap.xml.ts`, `robots.txt.ts` | `/sitemap.xml` from the published paths, `/robots.txt` |
+| `server/routes/sitemap.xml.ts`, `robots.txt.ts` | `/sitemap.xml` from the published paths, without pages hidden from search engines, `/robots.txt` |
 | `scripts/brand.mjs` | Writes the brand stylesheet (`app/assets/spillway-brand.css`) with `@spillway-cms/brand`; runs before every build |
 
 ## How the page is put together
@@ -55,6 +56,8 @@ Members of the Spillway site sign in on this front end through the site's own Op
 1. In Spillway, turn on accounts (Site settings → Accounts) and, under **Front ends**, add this front end: a public front end, with `<SITE_URL>/auth/callback` as its redirect URI and `<SITE_URL>/` as its post-logout redirect URI (`http://localhost:3002/auth/callback` and `http://localhost:3002/` while you develop). A confidential front end also gets a secret, shown once.
 2. Set `SPILLWAY_MEMBERS_CLIENT_ID` (and `SPILLWAY_MEMBERS_CLIENT_SECRET` for a confidential front end) in the env file. `MEMBER_SESSION_SECRET` seals the session cookie; create-spillway wrote a random one. `SPILLWAY_URL` must be the site's own address, the provider's issuer.
 3. Restart. The header has **Sign in**; a members-only page asks visitors to sign in, and shows a member what Spillway shows them.
+
+A redirect from or to a members-only page is in Spillway's list only for those who may see it. A signed-in member who follows such an old link is sent on: when there is no page at the address, their list is read with their own access token, and never cached. A visitor gets the not-found page, unless `SPILLWAY_TOKEN` has the permission `content.view_members`; then they are sent on, and the page asks them to sign in.
 
 The session is one `HttpOnly` cookie, sealed with `MEMBER_SESSION_SECRET`, holding the member's tokens; the browser cannot read it, and over https it is named `__Host-spillway_member`, so no other site, not even a sibling subdomain, can plant one. `server/middleware/members.ts` reads the session into `event.context.member` (refreshing it when its access token is about to expire), and `resolveView` reads a member's pages with their own access token, never through the cache. The routes are `server/routes/auth/login.get.ts`, `callback.get.ts` and `logout.post.ts`; `server/utils/members.ts` holds the rest. Sign out ends the sign-in at Spillway too. The flow is `@spillway-cms/client/members`: the authorization code flow with PKCE, `state` and `nonce`, and the ID token checked against the site's keys, with no other dependency.
 
@@ -91,7 +94,7 @@ SPILLWAY_OUTPUT=static SPILLWAY_BASE_PATH=/site npm run build   # SPILLWAY_BASE_
 npx serve .output/public                                         # look at it locally
 ```
 
-Every page is read from Spillway while it builds, as a visitor sees it: one file for each published path (`about.html`, `es/about.html`), for each redirect in Spillway (a page that sends the browser on), for each language's search page, `sitemap.xml`, `robots.txt`, and `404.html` for the rest (`staticRoutes` in `nuxt.config.ts`; Nuxt's own app shells, `200.html` and its empty `404.html`, are not written). A page published later appears with the next build, so rebuild on a publish: point the webhook rules at your host's deploy hook instead of `/api/revalidate`. The build stops with the reason when Spillway cannot be read, rather than writing a site without pages. It does not use `SPILLWAY_TOKEN`, and `SPILLWAY_SITE` needs it, so set `SPILLWAY_URL` to the site's own address. A locked site (Site settings → Site lock) answers a build only with a lock pass, a short-lived credential that reads the public API and media as a visitor of the open site would and nothing else: Spillway's hosted front ends give each build one in `SPILLWAY_LOCK_PASS`, and every read of the build sends it (the routes' list, every page and `scripts/brand.mjs`). Elsewhere, a person with Site settings can make one with `POST /api/site/lock/passes`.
+Every page is read from Spillway while it builds, as a visitor sees it: one file for each published path (`about.html`, `es/about.html`), for each redirect in Spillway (a page that sends the browser on), for each language's search page, `sitemap.xml`, `robots.txt`, and `404.html` for the rest (`staticRoutes` in `nuxt.config.ts`; Nuxt's own app shells, `200.html` and its empty `404.html`, are not written). The files stay as the build wrote them: there is no server to answer a webhook, and no time after which a page is read again. A page published, changed, unpublished or deleted later, and a change of who may see a page, show with the next build. So let every change start one: point all the webhook rules at your host's deploy hook instead of `/api/revalidate`. Where a change should show within seconds, use server output. The build stops with the reason when Spillway cannot be read, rather than writing a site without pages. It does not use `SPILLWAY_TOKEN`, and `SPILLWAY_SITE` needs it, so set `SPILLWAY_URL` to the site's own address. A locked site (Site settings → Site lock) answers a build only with a lock pass, a short-lived credential that reads the public API and media as a visitor of the open site would and nothing else: Spillway's hosted front ends give each build one in `SPILLWAY_LOCK_PASS`, and every read of the build sends it (the routes' list, every page and `scripts/brand.mjs`). Elsewhere, a person with Site settings can make one with `POST /api/site/lock/passes`.
 
 What changes:
 
