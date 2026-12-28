@@ -2,7 +2,7 @@
  * What the server answers for a request (server/utils/spillway.ts, `resolveView`) and the Vue pages lay out. Types only,
  * shared by the app and the server (`#shared/spillway`).
  */
-import type { LanguageLink, PublicMenuItem } from '@spillway-cms/client';
+import type { FrameLayout, LanguageLink, PublicMenuItem } from '@spillway-cms/client';
 
 export interface HeadData {
   title: string;
@@ -25,6 +25,10 @@ export interface Shell {
   lang: string;
   main: PublicMenuItem[];
   footer: PublicMenuItem[];
+  /** Brand → Header and footer → Layout (site.frame, frameLayout): the layout keys, the header's button and the footer's band, links ready. */
+  layout: FrameLayout;
+  /** The top bar's links (the utility menu) for the Top bar and main bar layout; empty otherwise. */
+  topBar: PublicMenuItem[];
   /** One link per site locale; empty for a site with one locale. */
   languages: LanguageLink[];
   /** The published brand's stylesheet when it is newer than the one the last build wrote (use that one), else null. */
@@ -68,7 +72,10 @@ export type View =
   | { kind: 'page'; shell: Shell; head: HeadData; body: string; scripts: string[] }
   | { kind: 'search'; shell: Shell; head: HeadData; search: SearchView }
   | { kind: 'not-found'; shell: Shell; head: HeadData }
-  /** Static output: a redirect in Spillway, written as a page that sends the browser on to `to`. */
-  | { kind: 'redirect'; shell: Shell; head: HeadData; to: string }
+  /**
+   * A redirect in Spillway: with static output, a page that sends the browser on to `to`; with `status`, the answer to a
+   * signed-in member who followed an old link into a members-only section.
+   */
+  | { kind: 'redirect'; shell: Shell; head: HeadData; to: string; status?: 301 | 302 }
   /** A members-only page this visitor may not see: `forbidden` for a member without the group, else a sign-in is needed. */
   | { kind: 'members-only'; shell: Shell; head: HeadData; forbidden: boolean; path: string };
